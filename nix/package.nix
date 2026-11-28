@@ -275,7 +275,7 @@ let
   '';
 
   core = "${content}/Ableton/Live ${major} Core Library";
-  themes = "${tree}/push3_opt/push3/products/live/Live/AppLive/Resources/Themes";
+  app = "${tree}/push3_opt/push3";
 in
 assert lib.assertOneOf "edition" edition editions;
 buildFHSEnv {
@@ -341,8 +341,10 @@ buildFHSEnv {
   '';
   extraBwrapArgs = [
     "--ro-bind '${core}' \"$core\""
-    # Writable on top of the store, so the shim can link the user's own themes in (shim/userthemes.cpp).
-    "--overlay-src ${themes} --tmp-overlay ${themes}"
+    # Writable on top of the store (writes are dropped at exit): Live makes the sockets it talks
+    # to its file indexer through in its working directory, push3_opt/push3, and the shim links
+    # the user's own themes in (shim/userthemes.cpp).
+    "--overlay-src ${app} --tmp-overlay ${app}"
     # The launcher's own ableton: handler would point at the store path, which cannot run outside
     # this environment; the menu entry handles those links.
     "--setenv LIVE_LINK_HANDLER 0"
