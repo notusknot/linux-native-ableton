@@ -45,7 +45,7 @@ programs.ableton-live.edition = "Intro";   # if your licence is not for Suite
 | `programs.ableton-live.edition` | `"Suite"` | The edition your licence is for: `Suite`, `Standard`, `Intro` or `Lite` (Live 12 only). Live accepts only a licence for this edition |
 | `programs.ableton-live.push.enable` | `true` | udev rule that gives the desktop user USB access to Push 2 / Push 3 |
 
-The module also sets `services.pipewire.alsa.enable` (without it Live takes the sound card from the desktop) and makes Live the handler for `ableton://` links, which browser authorization uses. Both are `mkDefault`, so you can override them.
+The module also sets `services.pipewire.alsa.enable` (without it Live takes the sound card from the desktop) and makes Live the default for `.als`, `.alp` and `.auz` files and for `ableton://` links, which browser authorization uses. All are `mkDefault`, so you can override them.
 
 ## Install the package only
 

@@ -39,8 +39,12 @@ in
     services.udev.packages = lib.mkIf cfg.push.enable [ package ];
     # Without the ALSA plug-in, Live takes the sound card away from the desktop.
     services.pipewire.alsa.enable = lib.mkDefault true;
-    # ableton:// links (authorization in the browser) open this Live.
-    xdg.mime.defaultApplications."x-scheme-handler/ableton" =
-      lib.mkDefault "ableton-live-${toString package.liveMajor}.desktop";
+    # Sets, packs, authorization files and ableton:// links (authorization in the browser) open this Live.
+    xdg.mime.defaultApplications = lib.genAttrs [
+      "application/x-ableton-live-set"
+      "application/x-ableton-live-pack"
+      "application/x-ableton-authorization"
+      "x-scheme-handler/ableton"
+    ] (_: lib.mkDefault "ableton-live-${toString package.liveMajor}.desktop");
   };
 }
