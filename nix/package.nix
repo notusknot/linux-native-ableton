@@ -21,6 +21,8 @@
   python3,
   qt5,
   liveMajor ? 12,
+  # The edition your licence is for; Live accepts only a licence for this one.
+  edition ? "Suite",
 }:
 
 let
@@ -208,11 +210,19 @@ let
     };
   };
 
+  editions = [
+    "Suite"
+    "Standard"
+    "Intro"
+  ]
+  ++ lib.optional (major == "12") "Lite";
+
   tree = runCommand "ableton-live-${major}-tree" { } ''
     app=$out/push3_opt/push3
     mkdir -p $out/push3_opt $out/shim $out/compat_lib $out/tools
     cp -a --reflink=auto ${content}/push3_opt/push3 $out/push3_opt/
     chmod -R u+w $app
+    printf '{\r\n  "variant": "%s"\r\n}\r\n' ${edition} > $app/Installation.cfg
     QT_PLUGIN_PATH=${qt5.qtbase.bin}/${qt5.qtbase.qtPluginPrefix} ${shim}/bin/make-assets ${content}/Resources $app
     install -m755 ${shim}/bin/AbletonLive${major}-launcher $app/AbletonLive${major}
     install -m755 -t $out/shim ${shim}/lib/{libmenufix,libpackmeta,libavx512emu}.so
@@ -267,6 +277,7 @@ let
   core = "${content}/Ableton/Live ${major} Core Library";
   themes = "${tree}/push3_opt/push3/products/live/Live/AppLive/Resources/Themes";
 in
+assert lib.assertOneOf "edition" edition editions;
 buildFHSEnv {
   pname = "ableton-live-${major}";
   version = v.live;
@@ -351,6 +362,7 @@ buildFHSEnv {
       tree
       shim
       liveMajor
+      edition
       ;
   };
 

@@ -11,20 +11,38 @@ nix run github:velkajelka/linux-native-ableton#ableton-live-11
 
 ## Install with the NixOS module
 
-```nix
-# flake.nix
-inputs.ableton.url = "github:velkajelka/linux-native-ableton";
+A complete `flake.nix`:
 
-# configuration.nix (with inputs passed through specialArgs)
-imports = [ inputs.ableton.nixosModules.default ];
-nixpkgs.config.allowUnfree = true;   # or an allowUnfreePredicate for "ableton-live-*"
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    ableton.url = "github:velkajelka/linux-native-ableton";
+    ableton.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs = { nixpkgs, ableton, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [ ./configuration.nix ableton.nixosModules.default ];
+    };
+  };
+}
+```
+
+and in `configuration.nix`:
+
+```nix
+nixpkgs.config.allowUnfreePredicate = pkg: lib.hasPrefix "ableton-live" (lib.getName pkg);
 programs.ableton-live.enable = true;
+programs.ableton-live.edition = "Intro";   # if your licence is not for Suite
 ```
 
 | Option | Default | What it does |
 |---|---|---|
 | `programs.ableton-live.enable` | `false` | Installs Live with its menu entry, file types and icon |
 | `programs.ableton-live.package` | Live 12 | `inputs.ableton.packages.x86_64-linux.ableton-live-11` for Live 11 |
+| `programs.ableton-live.edition` | `"Suite"` | The edition your licence is for: `Suite`, `Standard`, `Intro` or `Lite` (Live 12 only). Live accepts only a licence for this edition |
 | `programs.ableton-live.push.enable` | `true` | udev rule that gives the desktop user USB access to Push 2 / Push 3 |
 
 The module also sets `services.pipewire.alsa.enable` (without it Live takes the sound card from the desktop) and makes Live the handler for `ableton://` links, which browser authorization uses. Both are `mkDefault`, so you can override them.
@@ -38,7 +56,7 @@ environment.systemPackages = [ inputs.ableton.packages.x86_64-linux.default ];  
 services.udev.packages = [ inputs.ableton.packages.x86_64-linux.default ];      # Push access (optional)
 ```
 
-The overlay works too: `nixpkgs.overlays = [ inputs.ableton.overlays.default ];` gives `pkgs.ableton-live-12` and `pkgs.ableton-live-11`.
+Without the module, pick the edition with `ableton-live-12.override { edition = "Intro"; }`. The overlay works too: `nixpkgs.overlays = [ inputs.ableton.overlays.default ];` gives `pkgs.ableton-live-12` and `pkgs.ableton-live-11`.
 
 ## Configure
 

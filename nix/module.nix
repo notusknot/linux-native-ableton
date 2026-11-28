@@ -7,6 +7,7 @@
 
 let
   cfg = config.programs.ableton-live;
+  package = cfg.package.override { inherit (cfg) edition; };
 in
 {
   options.programs.ableton-live = {
@@ -18,18 +19,28 @@ in
       example = lib.literalExpression "inputs.ableton.packages.x86_64-linux.ableton-live-11";
       description = "The Live package; Live 11 is `ableton-live-11`.";
     };
+    edition = lib.mkOption {
+      type = lib.types.enum [
+        "Suite"
+        "Standard"
+        "Intro"
+        "Lite"
+      ];
+      default = "Suite";
+      description = "The edition your licence is for (Lite: Live 12 only); Live accepts only a licence for this edition.";
+    };
     push.enable = lib.mkEnableOption "USB access to Push 2 and Push 3 (a udev rule)" // {
       default = true;
     };
   };
 
   config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ cfg.package ];
-    services.udev.packages = lib.mkIf cfg.push.enable [ cfg.package ];
+    environment.systemPackages = [ package ];
+    services.udev.packages = lib.mkIf cfg.push.enable [ package ];
     # Without the ALSA plug-in, Live takes the sound card away from the desktop.
     services.pipewire.alsa.enable = lib.mkDefault true;
     # ableton:// links (authorization in the browser) open this Live.
     xdg.mime.defaultApplications."x-scheme-handler/ableton" =
-      lib.mkDefault "ableton-live-${toString cfg.package.liveMajor}.desktop";
+      lib.mkDefault "ableton-live-${toString package.liveMajor}.desktop";
   };
 }
