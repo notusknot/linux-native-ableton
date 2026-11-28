@@ -79,6 +79,9 @@ The commands cover Live 12 and Live 11 (`cabextract` and `python3` are only for 
 <br>
 
 ## Install
+
+On NixOS, use the flake instead: see [nix/README.md](nix/README.md).
+
 1. Create a new folder.
 2. Clone this repository into a folder.
 
