@@ -318,8 +318,8 @@ buildFHSEnv {
       libxi
       libxrender
       libxcb
-      libICE
-      libSM
+      libice
+      libsm
       libusb1
       systemd
       zlib

@@ -9,7 +9,9 @@
   alsa-lib,
   libjack2,
   libpulseaudio,
-  xorg,
+  libx11,
+  libxcursor,
+  libxcb,
   glib,
   glibc,
 }:
