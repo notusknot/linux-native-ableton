@@ -310,16 +310,16 @@ buildFHSEnv {
       pugixml
       avahi-compat
       libxkbcommon
-      xorg.libX11
-      xorg.libXau
-      xorg.libXdmcp
-      xorg.libXcursor
-      xorg.libXext
-      xorg.libXi
-      xorg.libXrender
-      xorg.libxcb
-      xorg.libICE
-      xorg.libSM
+      libx11
+      libxau
+      libxdmcp
+      libxcursor
+      libxext
+      libxi
+      libxrender
+      libxcb
+      libICE
+      libSM
       libusb1
       systemd
       zlib

@@ -38,9 +38,9 @@ stdenv.mkDerivation {
     glib
     libjack2
     libpulseaudio
-    xorg.libX11
-    xorg.libXcursor
-    xorg.libxcb
+    libx11
+    libxcursor
+    libxcb
   ];
   dontWrapQtApps = true;
   # The scripts' own flags, as upstream builds them (the emulator has asm thunks and a SIGILL handler).
